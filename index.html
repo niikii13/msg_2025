@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base target="_top">
+<title>MSG · Мотивация в работе</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.45 Arial,sans-serif;color:#192538;background:#f4f5f7;margin:0}
+main{max-width:760px;margin:4vh auto;padding:28px;background:#fff;border-radius:18px}
+header{font-weight:bold;letter-spacing:1.5px;font-size:13px;color:#26354b}
+h1,h2{line-height:1.15;margin:15px 0}
+h1{font-size:29px}
+h2{font-size:20px}
+label{display:block;margin:14px 0 4px;font-weight:bold;color:#26354b}
+input{font:inherit;padding:11px;border:1px solid #adb4bf;border-radius:9px;width:100%;color:inherit}
+input:focus{outline:2px solid #26354b;outline-offset:1px}
+input.err{border-color:#b3261e}
+button{font:inherit;padding:11px 16px;border:1px solid #adb4bf;border-radius:9px;background:#fff;color:inherit;cursor:pointer;font-weight:bold}
+button:hover{background:#f4f5f7}
+button:focus-visible{outline:2px solid #26354b;outline-offset:2px}
+.go,.go:hover{background:#26354b;color:#fff;border-color:#26354b}
+button:disabled{opacity:.45;cursor:default}
+button.choice{width:100%;display:flex;text-align:left;gap:14px;margin:8px 0;font-weight:400;line-height:1.4}
+button.choice strong{min-width:1.2em}
+button.on,button.on:hover{background:#26354b;color:#fff;border-color:#26354b}
+button.on:after{content:"✓";margin-left:auto}
+section{background:#f4f5f7;padding:13px;margin:10px 0;border-radius:9px}
+nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:22px}
+progress{width:100%;accent-color:#35445a}
+small{display:block;margin:10px 0;color:#26354b}
+.msg{padding:12px;border-radius:9px;margin:12px 0}
+.ok{background:#e6f4ea;color:#1e4620}
+.bad{background:#fdecea;color:#7a1c14}
+.wait{background:#f4f5f7}
+.hint{color:#5a6576;font-size:14px}
+table{border-collapse:collapse;width:100%;margin-bottom:10px;table-layout:fixed}
+th:first-child{width:22%}
+td,th{padding:4px 2px;border-bottom:1px solid #ccd1d9;text-align:center}
+th{background:#f4f5f7}
+.code{overflow-wrap:anywhere;font-family:monospace;font-size:18px;letter-spacing:2px}
+@media(max-width:560px){main{margin:0;padding:16px;border-radius:0}h1{font-size:24px}}
+@page{size:A4;margin:14mm}
+@media print{body,main{background:#fff;margin:0;padding:0;max-width:none;font-size:10.5pt}nav,button,.msg,.hint{display:none}h1{font-size:21pt}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main><header>MSG &nbsp;/&nbsp; МОТИВАЦИЯ В РАБОТЕ</header><div id="view" aria-live="polite"></div></main>
+<script>
+/* ===== НАСТРОЙКА =====
+   Если страница открыта как веб-приложение Apps Script, ничего менять не нужно.
+   Если вы размещаете этот файл на своём сайте, вставьте сюда URL веб-приложения
+   (заканчивается на /exec). */
+var SCRIPT_URL = '';
+/* ===================== */
+
+var Q = [
+ ["Что важнее в новом проекте?","Достичь сложной цели.","Получить больше денег."],
+ ["Где вам приятнее работать?","В команде, где помогают друг другу.","На удобном рабочем месте."],
+ ["Что вы выберете после удачного проекта?","Обучение у опытного специалиста.","Благодарность перед всей командой."],
+ ["Какую работу вы предпочтёте?","Постоянную работу со знакомыми задачами.","Временный проект со сложной целью."],
+ ["Что больше радует в конце дня?","Коллеги оценили мой вклад.","Мне было интересно работать."],
+ ["Какое предложение вам ближе?","Выше зарплата.","Лучше отношения с руководителем."],
+ ["Что важнее при выборе задания?","Работать по удобному графику.","Справиться с трудной задачей."],
+ ["Что вам важнее в команде?","Самостоятельно отвечать за результат.","Чувствовать поддержку коллег."],
+ ["Ради чего вы останетесь в компании?","Ради стабильной занятости.","Ради возможности вырасти в должности."],
+ ["Где вам хотелось бы работать?","Там, где увлекает сама работа.","Там, где легко договориться с начальником."],
+ ["Что принесёт больше удовлетворения?","Превзойти свой лучший результат.","Освоить новый навык."],
+ ["Что вы цените в своём отделе?","Руководитель прислушивается ко мне.","У меня есть всё для комфортной работы."],
+ ["Какое поощрение вы бы выбрали?","Публичную благодарность за мой вклад.","Возможность выбрать часы работы."],
+ ["Какую команду вы выберете?","Ту, где коллеги доверяют друг другу.","Ту, где есть заказы на несколько лет."],
+ ["Какие задачи вам ближе?","Те, где я принимаю решения.","Те, которыми мне интересно заниматься."],
+ ["Что сильнее повлияет на выбор вакансии?","Размер зарплаты.","Атмосфера в коллективе."],
+ ["Чего вы хотите от новой роли?","Научиться тому, чего пока не умею.","Получить больше полномочий."],
+ ["Что важнее при равной зарплате?","Удобный график и рабочее место.","Уверенность, что работа сохранится."],
+ ["Что для вас ценнее после сложной работы?","Мои заслуги заметили другие.","Мне выплатили премию."],
+ ["Что вам важнее для продолжения работы?","Взаимопонимание с руководителем.","Перспектива повышения."],
+ ["Какую работу вы предпочтёте?","Более интересную.","Более высокооплачиваемую."],
+ ["Чья поддержка особенно важна для вас?","Непосредственного руководителя.","Коллег, с которыми работаю каждый день."],
+ ["Что привлекает вас в новом задании?","Возможность решить сложную задачу.","Возможность самому отвечать за итог."],
+ ["Какой вариант вам ближе?","Увлекательный проект на полгода.","Привычная работа на постоянной основе."],
+ ["Что важнее при работе над проектом?","Мне доверяют ключевые решения.","Мой вклад отмечают перед командой."]
+];
+var N = Q.length, L = 'АБ', KEY = 'msg25_state_v2';
+var v = document.getElementById('view');
+var S = load() || fresh();
+var sending = false;
+
+function fresh(){ return {id: uid(), who: '', dept: '', a: Array(N).fill(null), i: -1, sent: false, started: null}; }
+function uid(){ return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ var s = JSON.parse(localStorage.getItem(KEY)); return s && s.a && s.a.length === N ? s : null; }catch(e){ return null; } }
+function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function answered(){ return S.a.filter(function(n){ return n !== null; }).length; }
+
+function start(){
+  S.i = -1; save();
+  var resume = answered() > 0 && !S.sent;
+  v.innerHTML =
+    '<h1>Что вам ближе в работе?</h1>' +
+    '<p>В каждом из 25 вопросов выберите один из двух ответов — А или Б. Сразу откроется следующий вопрос.</p>' +
+    '<section>Если подходят оба ответа, выберите тот, который вам немного ближе. Правильных и неправильных ответов нет. Чтобы изменить выбор, нажмите «Назад».</section>' +
+    '<label for="who">Фамилия и имя или код участника *</label><input id="who" maxlength="80" autocomplete="name" value="' + esc(S.who) + '">' +
+    '<label for="dept">Должность или вакансия (по желанию)</label><input id="dept" maxlength="80" value="' + esc(S.dept) + '">' +
+    '<div id="e"></div>' +
+    '<nav><span></span><button class="go" id="b">' + (resume ? 'Продолжить · ответов ' + answered() + ' из 25' : 'Начать · 25 вопросов') + '</button></nav>' +
+    (resume ? '<p class="hint">Ваши ответы сохранены в этом браузере. <a href="#" id="r">Начать заново</a></p>' : '') +
+    '<small>В конце нажмите «Отправить» — ответы попадут к HR автоматически.</small>';
+  var w = document.getElementById('who');
+  document.getElementById('b').onclick = function(){
+    var name = w.value.trim();
+    if (name.length < 2){ w.classList.add('err'); document.getElementById('e').innerHTML = '<div class="msg bad">Укажите имя или код участника.</div>'; w.focus(); return; }
+    S.who = name; S.dept = document.getElementById('dept').value.trim();
+    if (!S.started) S.started = new Date().toISOString();
+    var first = S.a.indexOf(null); move(first < 0 ? N : first);
+  };
+  var r = document.getElementById('r');
+  if (r) r.onclick = function(e){ e.preventDefault(); S = fresh(); save(); start(); };
+}
+
+function move(j){
+  S.i = j; save(); window.scrollTo(0, 0);
+  if (j >= N) return result();
+  var q = Q[j];
+  v.innerHTML =
+    '<small>Вопрос ' + (j + 1) + ' из ' + N + '</small>' +
+    '<progress max="' + N + '" value="' + answered() + '"></progress>' +
+    '<h2>' + esc(q[0]) + '</h2><p class="hint">Выберите один ответ (можно клавишами А/Б или 1/2)</p>' +
+    [q[1], q[2]].map(function(z, k){
+      return '<button class="choice' + (S.a[j] === k ? ' on' : '') + '" aria-pressed="' + (S.a[j] === k) + '" data-k="' + k + '"><strong>' + L[k] + '</strong><span>' + esc(z) + '</span></button>';
+    }).join('') +
+    '<nav><button id="back">Назад</button>' + (S.a[j] !== null ? '<button id="fwd">Далее</button>' : '') + '</nav>';
+  Array.prototype.forEach.call(v.querySelectorAll('.choice'), function(b){ b.onclick = function(){ choose(+b.dataset.k); }; });
+  document.getElementById('back').onclick = function(){ j === 0 ? start() : move(j - 1); };
+  var f = document.getElementById('fwd'); if (f) f.onclick = function(){ next(); };
+}
+
+function choose(k){
+  if (S.sent) return;
+  S.a[S.i] = k; save(); next();
+}
+function next(){
+  if (S.i + 1 < N) return move(S.i + 1);
+  var n = S.a.indexOf(null); move(n < 0 ? N : n);
+}
+
+document.addEventListener('keydown', function(e){
+  if (S.i < 0 || S.i >= N || e.target.tagName === 'INPUT') return;
+  var k = e.key.toLowerCase();
+  if (k === '1' || k === 'а' || k === 'a' || k === 'f') choose(0);
+  else if (k === '2' || k === 'б' || k === 'b' || k === ',') choose(1);
+});
+
+function code(){ return S.a.map(function(n){ return n === null ? '–' : L[n]; }).join(''); }
+
+function result(){
+  var miss = []; S.a.forEach(function(n, k){ if (n === null) miss.push(k + 1); });
+  var rows = [0, 5, 10, 15, 20].map(function(j){
+    return '<table><tr><th>№</th>' + S.a.slice(j, j + 5).map(function(n, k){ return '<td>' + (j + k + 1) + '</td>'; }).join('') +
+      '</tr><tr><th>Ответ</th>' + S.a.slice(j, j + 5).map(function(n){ return '<td>' + (n === null ? '–' : L[n]) + '</td>'; }).join('') + '</tr></table>';
+  }).join('');
+  v.innerHTML =
+    '<h1>' + (S.sent ? 'Спасибо! Ответы отправлены' : (miss.length ? 'Остались вопросы без ответа' : 'Все 25 ответов записаны')) + '</h1>' +
+    '<p id="person"></p>' + rows +
+    '<p>Строка ответов</p><div class="code">' + code() + '</div>' +
+    '<div id="st">' + (S.sent ? '<div class="msg ok">Ответы получены. Можно закрыть страницу.</div>' :
+      miss.length ? '<div class="msg bad">Нет ответа на вопросы: ' + miss.join(', ') + '.</div>' : '') + '</div>' +
+    '<nav>' +
+      (S.sent ? '<button id="print">Сохранить копию в PDF</button><button id="again">Новый участник</button>'
+              : '<button id="back">Назад</button>' + (miss.length ? '<button class="go" id="gomiss">К вопросу ' + miss[0] + '</button>' : '<button class="go" id="send">Отправить</button>')) +
+    '</nav>';
+  document.getElementById('person').textContent = [S.who, S.dept, new Date().toLocaleDateString('ru-RU')].filter(Boolean).join(' · ');
+  var el;
+  if ((el = document.getElementById('back'))) el.onclick = function(){ move(N - 1); };
+  if ((el = document.getElementById('gomiss'))) el.onclick = function(){ move(miss[0] - 1); };
+  if ((el = document.getElementById('send'))) el.onclick = send;
+  if ((el = document.getElementById('print'))) el.onclick = function(){ window.print(); };
+  if ((el = document.getElementById('again'))) el.onclick = function(){ S = fresh(); save(); start(); };
+}
+
+function send(){
+  if (sending || S.sent) return;
+  sending = true;
+  var btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'Отправка…';
+  var st = document.getElementById('st');
+  st.innerHTML = '<div class="msg wait">Отправляем ответы…</div>';
+  var payload = {id: S.id, who: S.who, dept: S.dept, answers: code(), started: S.started, finished: new Date().toISOString(), tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || '')};
+  var done = function(res){
+    sending = false;
+    if (res && res.ok){ S.sent = true; save(); result(); }
+    else fail(res && res.error);
+  };
+  var fail = function(msg){
+    sending = false; btn.disabled = false; btn.textContent = 'Отправить ещё раз';
+    st.innerHTML = '<div class="msg bad">Не удалось отправить' + (msg ? ': ' + esc(msg) : '') + '. Проверьте интернет и нажмите «Отправить ещё раз». Ответы сохранены в браузере. Если не получается — <a href="#" id="pp">сохраните PDF</a> и передайте HR.</div>';
+    document.getElementById('pp').onclick = function(e){ e.preventDefault(); window.print(); };
+  };
+  if (window.google && google.script && google.script.run){
+    google.script.run.withSuccessHandler(done).withFailureHandler(function(e){ fail(e && e.message); }).submit(payload);
+  } else if (SCRIPT_URL){
+    fetch(SCRIPT_URL, {method: 'POST', body: JSON.stringify(payload), headers: {'Content-Type': 'text/plain;charset=utf-8'}})
+      .then(function(r){ return r.json(); }).then(done).catch(function(){ fail(); });
+  } else {
+    fail('не указан адрес приёма данных (SCRIPT_URL)');
+  }
+}
+
+S.sent && S.i >= N ? result() : (S.i >= 0 && S.i <= N && S.who ? move(S.i) : start());
+</script>
+</body>
+</html>
