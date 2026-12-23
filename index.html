@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<base target="_top">
 <title>MSG · Мотивация в работе</title>
 <style>
 *{box-sizing:border-box}
+html{overflow-y:scroll}
 body{font:16px/1.45 Arial,sans-serif;color:#192538;background:#f4f5f7;margin:0}
 main{max-width:760px;margin:4vh auto;padding:28px;background:#fff;border-radius:18px}
 header{font-weight:bold;letter-spacing:1.5px;font-size:13px;color:#26354b}
 h1,h2{line-height:1.15;margin:15px 0}
 h1{font-size:29px}
-h2{font-size:20px}
-label{display:block;margin:14px 0 4px;font-weight:bold;color:#26354b}
+h2{font-size:20px;min-height:2.3em;display:flex;align-items:flex-end}
+label{display:block;margin:12px 0 4px;font-weight:bold;color:#26354b;font-size:15px}
 input{font:inherit;padding:11px;border:1px solid #adb4bf;border-radius:9px;width:100%;color:inherit}
 input:focus{outline:2px solid #26354b;outline-offset:1px}
 input.err{border-color:#b3261e}
@@ -22,7 +22,7 @@ button:hover{background:#f4f5f7}
 button:focus-visible{outline:2px solid #26354b;outline-offset:2px}
 .go,.go:hover{background:#26354b;color:#fff;border-color:#26354b}
 button:disabled{opacity:.45;cursor:default}
-button.choice{width:100%;display:flex;text-align:left;gap:14px;margin:8px 0;font-weight:400;line-height:1.4}
+button.choice{width:100%;min-height:64px;display:flex;align-items:center;text-align:left;gap:14px;margin:8px 0;font-weight:400;line-height:1.4}
 button.choice strong{min-width:1.2em}
 button.on,button.on:hover{background:#26354b;color:#fff;border-color:#26354b}
 button.on:after{content:"✓";margin-left:auto}
@@ -36,26 +36,26 @@ small{display:block;margin:10px 0;color:#26354b}
 .wait{background:#f4f5f7}
 .hint{color:#5a6576;font-size:14px}
 table{border-collapse:collapse;width:100%;margin-bottom:10px;table-layout:fixed}
-th:first-child{width:22%}
 td,th{padding:4px 2px;border-bottom:1px solid #ccd1d9;text-align:center}
 th{background:#f4f5f7}
+th:first-child{width:22%}
 .code{overflow-wrap:anywhere;font-family:monospace;font-size:18px;letter-spacing:2px}
-@media(max-width:560px){main{margin:0;padding:16px;border-radius:0}h1{font-size:24px}}
-@page{size:A4;margin:14mm}
-@media print{body,main{background:#fff;margin:0;padding:0;max-width:none;font-size:10.5pt}nav,button,.msg,.hint{display:none}h1{font-size:21pt}*{print-color-adjust:exact}}
+#form{border-top:1px solid #ccd1d9;margin-top:20px;padding-top:6px}
+.modal{position:fixed;inset:0;background:rgba(25,37,56,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal div{background:#fff;border-radius:16px;padding:26px;max-width:420px;width:100%;text-align:center}
+.modal h2{display:block;min-height:0}
+@media(max-width:560px){main{margin:0;padding:16px;border-radius:0}h1{font-size:24px}h2{font-size:18px}}
 </style>
 </head>
 <body>
 <main><header>MSG &nbsp;/&nbsp; МОТИВАЦИЯ В РАБОТЕ</header><div id="view" aria-live="polite"></div></main>
 <script>
 /* ===== НАСТРОЙКА =====
-   Если страница открыта как веб-приложение Apps Script, ничего менять не нужно.
-   Если вы размещаете этот файл на своём сайте, вставьте сюда URL веб-приложения
-   (заканчивается на /exec). */
-var SCRIPT_URL = '';
+   URL веб-приложения Google Apps Script (заканчивается на /exec). */
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxeLIr9cjRZIkUkA8A5a5xcuhe5v1Pf0ak3_MxJfLOtKTsgmOeomtiA9mcfGVqu0YE0pA/exec';
 /* ===================== */
 
-var Q = [
+const Q = [
  ["Что важнее в новом проекте?","Достичь сложной цели.","Получить больше денег."],
  ["Где вам приятнее работать?","В команде, где помогают друг другу.","На удобном рабочем месте."],
  ["Что вы выберете после удачного проекта?","Обучение у опытного специалиста.","Благодарность перед всей командой."],
@@ -82,131 +82,149 @@ var Q = [
  ["Какой вариант вам ближе?","Увлекательный проект на полгода.","Привычная работа на постоянной основе."],
  ["Что важнее при работе над проектом?","Мне доверяют ключевые решения.","Мой вклад отмечают перед командой."]
 ];
-var N = Q.length, L = 'АБ', KEY = 'msg25_state_v2';
-var v = document.getElementById('view');
-var S = load() || fresh();
-var sending = false;
+const N = Q.length, L = 'АБ', KEY = 'msg25_state_v3';
+const v = document.getElementById('view');
+let S = load() || fresh();
+let sending = false;
 
-function fresh(){ return {id: uid(), who: '', dept: '', a: Array(N).fill(null), i: -1, sent: false, started: null}; }
-function uid(){ return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function fresh(){ return {id: uid(), a: Array(N).fill(null), i: -1, started: null, fio: '', email: '', dept: ''}; }
+function uid(){ return 'msg-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
-function load(){ try{ var s = JSON.parse(localStorage.getItem(KEY)); return s && s.a && s.a.length === N ? s : null; }catch(e){ return null; } }
-function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function answered(){ return S.a.filter(function(n){ return n !== null; }).length; }
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); return s && s.a && s.a.length === N ? s : null; }catch(e){ return null; } }
+function esc(t){ return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function answered(){ return S.a.filter(n => n !== null).length; }
+function code(){ return S.a.map(n => n === null ? '–' : L[n]).join(''); }
+function reset(){ S = fresh(); save(); start(); }
 
 function start(){
-  S.i = -1; save();
-  var resume = answered() > 0 && !S.sent;
+  S.i = -1; save(); window.scrollTo(0, 0);
+  const resume = answered() > 0;
   v.innerHTML =
     '<h1>Что вам ближе в работе?</h1>' +
     '<p>В каждом из 25 вопросов выберите один из двух ответов — А или Б. Сразу откроется следующий вопрос.</p>' +
     '<section>Если подходят оба ответа, выберите тот, который вам немного ближе. Правильных и неправильных ответов нет. Чтобы изменить выбор, нажмите «Назад».</section>' +
-    '<label for="who">Фамилия и имя или код участника *</label><input id="who" maxlength="80" autocomplete="name" value="' + esc(S.who) + '">' +
-    '<label for="dept">Должность или вакансия (по желанию)</label><input id="dept" maxlength="80" value="' + esc(S.dept) + '">' +
-    '<div id="e"></div>' +
+    '<p class="hint">В конце укажите ФИО и нажмите «Отправить» — ответы получит HR.</p>' +
     '<nav><span></span><button class="go" id="b">' + (resume ? 'Продолжить · ответов ' + answered() + ' из 25' : 'Начать · 25 вопросов') + '</button></nav>' +
-    (resume ? '<p class="hint">Ваши ответы сохранены в этом браузере. <a href="#" id="r">Начать заново</a></p>' : '') +
-    '<small>В конце нажмите «Отправить» — ответы попадут к HR автоматически.</small>';
-  var w = document.getElementById('who');
-  document.getElementById('b').onclick = function(){
-    var name = w.value.trim();
-    if (name.length < 2){ w.classList.add('err'); document.getElementById('e').innerHTML = '<div class="msg bad">Укажите имя или код участника.</div>'; w.focus(); return; }
-    S.who = name; S.dept = document.getElementById('dept').value.trim();
+    (resume ? '<p class="hint">Вы уже начали опрос. <a href="#" id="r">Начать заново</a></p>' : '');
+  document.getElementById('b').onclick = () => {
     if (!S.started) S.started = new Date().toISOString();
-    var first = S.a.indexOf(null); move(first < 0 ? N : first);
+    const first = S.a.indexOf(null); move(first < 0 ? N : first);
   };
-  var r = document.getElementById('r');
-  if (r) r.onclick = function(e){ e.preventDefault(); S = fresh(); save(); start(); };
+  const r = document.getElementById('r');
+  if (r) r.onclick = e => { e.preventDefault(); reset(); };
 }
 
 function move(j){
   S.i = j; save(); window.scrollTo(0, 0);
   if (j >= N) return result();
-  var q = Q[j];
+  const q = Q[j];
   v.innerHTML =
     '<small>Вопрос ' + (j + 1) + ' из ' + N + '</small>' +
     '<progress max="' + N + '" value="' + answered() + '"></progress>' +
-    '<h2>' + esc(q[0]) + '</h2><p class="hint">Выберите один ответ (можно клавишами А/Б или 1/2)</p>' +
-    [q[1], q[2]].map(function(z, k){
-      return '<button class="choice' + (S.a[j] === k ? ' on' : '') + '" aria-pressed="' + (S.a[j] === k) + '" data-k="' + k + '"><strong>' + L[k] + '</strong><span>' + esc(z) + '</span></button>';
-    }).join('') +
+    '<h2>' + esc(q[0]) + '</h2><p class="hint">Выберите один ответ (можно клавишами 1 / 2)</p>' +
+    [q[1], q[2]].map((z, k) =>
+      '<button class="choice' + (S.a[j] === k ? ' on' : '') + '" aria-pressed="' + (S.a[j] === k) + '" data-k="' + k + '"><strong>' + L[k] + '</strong><span>' + esc(z) + '</span></button>'
+    ).join('') +
     '<nav><button id="back">Назад</button>' + (S.a[j] !== null ? '<button id="fwd">Далее</button>' : '') + '</nav>';
-  Array.prototype.forEach.call(v.querySelectorAll('.choice'), function(b){ b.onclick = function(){ choose(+b.dataset.k); }; });
-  document.getElementById('back').onclick = function(){ j === 0 ? start() : move(j - 1); };
-  var f = document.getElementById('fwd'); if (f) f.onclick = function(){ next(); };
+  v.querySelectorAll('.choice').forEach(b => b.onclick = () => choose(+b.dataset.k));
+  document.getElementById('back').onclick = () => j === 0 ? start() : move(j - 1);
+  const f = document.getElementById('fwd'); if (f) f.onclick = next;
 }
 
-function choose(k){
-  if (S.sent) return;
-  S.a[S.i] = k; save(); next();
-}
+function choose(k){ S.a[S.i] = k; save(); next(); }
 function next(){
   if (S.i + 1 < N) return move(S.i + 1);
-  var n = S.a.indexOf(null); move(n < 0 ? N : n);
+  const n = S.a.indexOf(null); move(n < 0 ? N : n);
 }
 
-document.addEventListener('keydown', function(e){
-  if (S.i < 0 || S.i >= N || e.target.tagName === 'INPUT') return;
-  var k = e.key.toLowerCase();
+document.addEventListener('keydown', e => {
+  if (S.i < 0 || S.i >= N || e.target.tagName === 'INPUT' || document.querySelector('.modal')) return;
+  const k = e.key.toLowerCase();
   if (k === '1' || k === 'а' || k === 'a' || k === 'f') choose(0);
   else if (k === '2' || k === 'б' || k === 'b' || k === ',') choose(1);
 });
 
-function code(){ return S.a.map(function(n){ return n === null ? '–' : L[n]; }).join(''); }
-
 function result(){
-  var miss = []; S.a.forEach(function(n, k){ if (n === null) miss.push(k + 1); });
-  var rows = [0, 5, 10, 15, 20].map(function(j){
-    return '<table><tr><th>№</th>' + S.a.slice(j, j + 5).map(function(n, k){ return '<td>' + (j + k + 1) + '</td>'; }).join('') +
-      '</tr><tr><th>Ответ</th>' + S.a.slice(j, j + 5).map(function(n){ return '<td>' + (n === null ? '–' : L[n]) + '</td>'; }).join('') + '</tr></table>';
-  }).join('');
+  const miss = []; S.a.forEach((n, k) => { if (n === null) miss.push(k + 1); });
+  const rows = [0, 5, 10, 15, 20].map(j =>
+    '<table><tr><th>№</th>' + S.a.slice(j, j + 5).map((n, k) => '<td>' + (j + k + 1) + '</td>').join('') +
+    '</tr><tr><th>Ответ</th>' + S.a.slice(j, j + 5).map(n => '<td>' + (n === null ? '–' : L[n]) + '</td>').join('') + '</tr></table>'
+  ).join('');
   v.innerHTML =
-    '<h1>' + (S.sent ? 'Спасибо! Ответы отправлены' : (miss.length ? 'Остались вопросы без ответа' : 'Все 25 ответов записаны')) + '</h1>' +
+    '<h1>' + (miss.length ? 'Остались вопросы без ответа' : 'Все 25 ответов записаны') + '</h1>' +
     '<p id="person"></p>' + rows +
     '<p>Строка ответов</p><div class="code">' + code() + '</div>' +
-    '<div id="st">' + (S.sent ? '<div class="msg ok">Ответы получены. Можно закрыть страницу.</div>' :
-      miss.length ? '<div class="msg bad">Нет ответа на вопросы: ' + miss.join(', ') + '.</div>' : '') + '</div>' +
-    '<nav>' +
-      (S.sent ? '<button id="print">Сохранить копию в PDF</button><button id="again">Новый участник</button>'
-              : '<button id="back">Назад</button>' + (miss.length ? '<button class="go" id="gomiss">К вопросу ' + miss[0] + '</button>' : '<button class="go" id="send">Отправить</button>')) +
-    '</nav>';
-  document.getElementById('person').textContent = [S.who, S.dept, new Date().toLocaleDateString('ru-RU')].filter(Boolean).join(' · ');
-  var el;
-  if ((el = document.getElementById('back'))) el.onclick = function(){ move(N - 1); };
-  if ((el = document.getElementById('gomiss'))) el.onclick = function(){ move(miss[0] - 1); };
-  if ((el = document.getElementById('send'))) el.onclick = send;
-  if ((el = document.getElementById('print'))) el.onclick = function(){ window.print(); };
-  if ((el = document.getElementById('again'))) el.onclick = function(){ S = fresh(); save(); start(); };
-}
-
-function send(){
-  if (sending || S.sent) return;
-  sending = true;
-  var btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'Отправка…';
-  var st = document.getElementById('st');
-  st.innerHTML = '<div class="msg wait">Отправляем ответы…</div>';
-  var payload = {id: S.id, who: S.who, dept: S.dept, answers: code(), started: S.started, finished: new Date().toISOString(), tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || '')};
-  var done = function(res){
-    sending = false;
-    if (res && res.ok){ S.sent = true; save(); result(); }
-    else fail(res && res.error);
-  };
-  var fail = function(msg){
-    sending = false; btn.disabled = false; btn.textContent = 'Отправить ещё раз';
-    st.innerHTML = '<div class="msg bad">Не удалось отправить' + (msg ? ': ' + esc(msg) : '') + '. Проверьте интернет и нажмите «Отправить ещё раз». Ответы сохранены в браузере. Если не получается — <a href="#" id="pp">сохраните PDF</a> и передайте HR.</div>';
-    document.getElementById('pp').onclick = function(e){ e.preventDefault(); window.print(); };
-  };
-  if (window.google && google.script && google.script.run){
-    google.script.run.withSuccessHandler(done).withFailureHandler(function(e){ fail(e && e.message); }).submit(payload);
-  } else if (SCRIPT_URL){
-    fetch(SCRIPT_URL, {method: 'POST', body: JSON.stringify(payload), headers: {'Content-Type': 'text/plain;charset=utf-8'}})
-      .then(function(r){ return r.json(); }).then(done).catch(function(){ fail(); });
-  } else {
-    fail('не указан адрес приёма данных (SCRIPT_URL)');
+    (miss.length
+      ? '<div class="msg bad">Нет ответа на вопросы: ' + miss.join(', ') + '.</div><nav><button id="back">Назад</button><button class="go" id="gomiss">К вопросу ' + miss[0] + '</button></nav>'
+      : '<div id="form"><h2>Отправить ответы HR</h2>' +
+        '<label for="fio">ФИО *</label><input id="fio" maxlength="120" autocomplete="name" value="' + esc(S.fio) + '">' +
+        '<label for="email">Email</label><input id="email" type="email" maxlength="120" autocomplete="email" value="' + esc(S.email) + '">' +
+        '<label for="dept">Подразделение / должность</label><input id="dept" maxlength="120" value="' + esc(S.dept) + '">' +
+        '<p class="hint">Нажимая «Отправить», вы передаёте ответы и контактные данные HR компании.</p>' +
+        '<div id="st"></div>' +
+        '<nav><button id="back">Назад</button><button class="go" id="send">Отправить</button></nav></div>');
+  document.getElementById('person').textContent = [S.fio, new Date().toLocaleDateString('ru-RU')].filter(Boolean).join(' · ');
+  const $ = id => document.getElementById(id);
+  $('back').onclick = () => move(N - 1);
+  if ($('gomiss')) $('gomiss').onclick = () => move(miss[0] - 1);
+  if ($('send')){
+    ['fio', 'email', 'dept'].forEach(id => $(id).oninput = () => { S[id] = $(id).value; save(); $(id).classList.remove('err');
+      if (id === 'fio') document.getElementById('person').textContent = [S.fio.trim(), new Date().toLocaleDateString('ru-RU')].filter(Boolean).join(' · '); });
+    $('send').onclick = send;
   }
 }
 
-S.sent && S.i >= N ? result() : (S.i >= 0 && S.i <= N && S.who ? move(S.i) : start());
+function status(cls, html){ document.getElementById('st').innerHTML = '<div class="msg ' + cls + '">' + html + '</div>'; }
+
+function send(){
+  if (sending) return;
+  const fioEl = document.getElementById('fio');
+  S.fio = fioEl.value.trim(); S.email = document.getElementById('email').value.trim(); S.dept = document.getElementById('dept').value.trim(); save();
+  if (S.fio.length < 2){ fioEl.classList.add('err'); fioEl.focus(); return status('bad', 'Укажите ФИО — без него HR не поймёт, чьи это ответы.'); }
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(SHEET_URL)) return status('bad', 'Адрес таблицы не настроен. Сообщите HR.');
+  if (navigator.onLine === false) return status('bad', 'Нет интернета. Ответы не потерялись — подключитесь и нажмите «Отправить» ещё раз.');
+
+  sending = true;
+  const btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'Отправка…';
+  status('wait', 'Отправляем ответы…');
+  const finished = new Date().toISOString();
+  const payload = {
+    id: S.id, fio: S.fio, email: S.email, dept: S.dept,
+    started: S.started, finished: finished,
+    answers: code(),
+    answersText: S.a.map((n, k) => (k + 1) + '. ' + L[n] + ' — ' + Q[k][n + 1]),
+    userAgent: navigator.userAgent, page: location.href
+  };
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000);
+  const fail = msg => { sending = false; btn.disabled = false; btn.textContent = 'Отправить ещё раз'; status('bad', msg + ' Ответы не потерялись — нажмите «Отправить» ещё раз.'); };
+
+  fetch(SHEET_URL, {method: 'POST', redirect: 'follow', body: JSON.stringify(payload),
+    headers: {'Content-Type': 'text/plain;charset=utf-8'}, signal: ctrl.signal})
+    .then(r => r.json())
+    .then(res => {
+      clearTimeout(timer);
+      if (res && res.ok){ sending = false; done(); }
+      else if (res && res.error === 'busy') fail('Таблица сейчас занята, попробуйте через минуту.');
+      else fail('Таблица не приняла данные' + (res && res.message ? ' (' + esc(res.message) + ')' : '') + '.');
+    })
+    .catch(err => {
+      clearTimeout(timer);
+      fail(navigator.onLine === false ? 'Пропал интернет.' : (err && err.name === 'AbortError' ? 'Таблица не ответила за 30 секунд.' : 'Не удалось связаться с таблицей. Проверьте интернет.'));
+    });
+}
+
+function done(){
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+  m.innerHTML = '<div><h2>Ответы отправлены</h2><p>Спасибо! HR получил ваши ответы.</p><button class="go" id="home">На стартовый экран</button></div>';
+  document.body.appendChild(m);
+  const h = document.getElementById('home'); h.focus();
+  h.onclick = () => { m.remove(); reset(); };
+}
+
+S.i >= 0 && S.i <= N ? move(S.i) : start();
 </script>
 </body>
 </html>
