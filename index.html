@@ -39,7 +39,12 @@ table{width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px}
 th,td{font-size:14px;padding:4px 1px;text-align:center;border-bottom:1px solid var(--line)}
 th{background:var(--paper)}th:first-child{width:18%}
 .code{font:16px/1.5 monospace;user-select:all;overflow-wrap:anywhere}
-#person{overflow-wrap:anywhere}
+.identity{margin:22px 0;text-align:left}
+.identity label{margin:16px 0 6px}
+.identity input{display:block;border-color:#92a2b6;padding:12px;font:16px/1.4 system-ui}
+.identity input:focus{outline:2px solid #315e8d}
+.identity p{font:15px/1.45 system-ui;color:#465771;margin:6px 0 12px}
+#person{white-space:pre-line;overflow-wrap:anywhere;font:16px/1.5 system-ui;color:#18283b;margin:12px 0}
 @media(max-width:560px){main{margin:0;padding:16px;border-radius:0}h1{font-size:24px}h2{font-size:17px}header{font-size:11px}.code{font-size:14px}th,td{font-size:13px}}
 @media(max-width:560px){
   header{margin-bottom:12px}
@@ -143,16 +148,30 @@ function start(){
     <p>В каждом вопросе две фразы, А и Б. Нажмите на ту, которая вам ближе. Следующий вопрос откроется сам.</p>
     <section>Если подходят обе фразы или ни одна, выберите ту, что хотя бы немного ближе. Правильных и неправильных ответов нет.</section>
     <p class="hint">В конце вы сможете проверить ответы, отправить их HR и сохранить PDF.</p>
-    <form id="begin"><label for="fio">Ваше ФИО</label>
-    <input id="fio" autocomplete="name" maxlength="120" required minlength="2">
-    <nav><button type="submit" class="go">${n ? 'Продолжить · ответов ' + n + ' из ' + N : 'Начать · 38 вопросов'}</button>
+    <form id="begin"><div class="identity">
+    <label for="fio">ФИО</label>
+    <input id="fio" autocomplete="name" maxlength="120" required minlength="2" title="Укажите ФИО">
+    <label for="dept">Должность</label>
+    <input id="dept" autocomplete="organization-title" maxlength="120" required title="Укажите должность" aria-describedby="jobHint">
+    <p id="jobHint">Укажите текущую должность. Если вы соискатель, укажите должность, на которую претендуете.</p></div>
+    <nav><button type="submit" class="go">${n === N ? 'Вернуться к ответам' : n ? 'Продолжить · ответов ' + n + ' из ' + N : 'Начать · 38 вопросов'}</button>
     ${n ? '<button id="restart" type="button">Начать заново</button>' : ''}</nav></form>`;
-  $('fio').value = S.fio;
-  $('fio').oninput = () => $('fio').setCustomValidity('');
+  for (const id of ['fio','dept']) {
+    $(id).value = S[id];
+    $(id).oninput = () => $(id).setCustomValidity('');
+  }
   $('begin').onsubmit = e => {
     e.preventDefault();
-    S.fio = $('fio').value.trim();
-    if (S.fio.length < 2) { $('fio').setCustomValidity('Укажите ФИО'); $('fio').reportValidity(); return; }
+    for (const id of ['fio','dept']) {
+      const field = $(id);
+      field.value = field.value.trim();
+      if (field.value.length < (id === 'fio' ? 2 : 1)) {
+        field.setCustomValidity(field.title);
+        field.reportValidity();
+        return;
+      }
+      S[id] = field.value;
+    }
     if (!S.started) S.started = new Date().toISOString();
     move(n === N ? N : S.a.indexOf(null));
   };
@@ -222,19 +241,15 @@ function result(){
     '</tr>').join('') + '</table>').join('');
   view.innerHTML = `<h1>Ответы на 38 вопросов</h1><p id="person"></p>${rows}
     <b>Строка для HR</b><div class="code">${code().slice(0,28)}<br>${code().slice(28)}</div>
-    <nav><button id="back">Назад</button><button id="print">Печать / сохранить PDF</button></nav>
+    <nav><button id="back">Назад</button><button id="edit">Изменить данные</button><button id="print">Печать / сохранить PDF</button></nav>
     <form id="sendform"><h2>Отправить ответы HR</h2>
-    <label for="fio">ФИО</label><input id="fio" autocomplete="name" maxlength="120" required minlength="2">
     <label for="email">Email <small>по желанию</small></label><input id="email" type="email" maxlength="120" autocomplete="email">
-    <label for="dept">Подразделение / должность <small>по желанию</small></label><input id="dept" maxlength="120">
     <p class="hint">Нажимая «Отправить», вы передаёте ответы и указанные данные HR компании.</p>
     <p id="status" role="status"></p><button id="send" class="go">Отправить</button></form>`;
-  const person = () => $('person').textContent = S.fio.trim() + ' · ' + new Date().toLocaleDateString('ru-RU');
-  person();
-  for (const id of ['fio','email','dept']) {
-    $(id).value = S[id];
-    $(id).oninput = () => { S[id] = $(id).value; save(); person(); };
-  }
+  $('person').textContent = 'ФИО: ' + S.fio + '\nДолжность: ' + S.dept + ' · ' + new Date().toLocaleDateString('ru-RU');
+  $('email').value = S.email;
+  $('email').oninput = () => { S.email = $('email').value; save(); };
+  $('edit').onclick = () => move(-1);
   $('print').onclick = () => window.print();
   $('back').onclick = () => move(N-1);
   $('sendform').onsubmit = send;
@@ -243,14 +258,13 @@ async function send(e){
   e.preventDefault();
   if (sending) return;
   const status = $('status'), btn = $('send');
-  for(const id of ['fio','email','dept']) S[id] = $(id).value.trim();
+  S.email = $('email').value.trim();
   save();
   status.className = 'error';
-  if (S.fio.length < 2) { status.textContent = 'Укажите ФИО.'; $('fio').focus(); return; }
   if (!navigator.onLine) { status.textContent = 'Нет интернета. Подключитесь и повторите отправку или сохраните PDF.'; return; }
   sending = true;
   $('sendform').querySelectorAll('input,button').forEach(el => el.disabled = true);
-  $('back').disabled = true;
+  $('edit').disabled = $('back').disabled = true;
   status.className = 'hint'; status.textContent = 'Отправляем ответы…';
   const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(),30000);
   try {
@@ -275,9 +289,9 @@ async function send(e){
   status.className = 'error';
   status.textContent += ' Можно сохранить ответы в PDF для HR.';
   $('sendform').querySelectorAll('input,button').forEach(el => el.disabled = false);
-  $('back').disabled = false; btn.textContent = 'Отправить ещё раз';
+  $('edit').disabled = $('back').disabled = false; btn.textContent = 'Отправить ещё раз';
 }
-if (S.i >= 0) move(S.i); else start();
+if (S.i >= 0 && S.fio.trim().length >= 2 && S.dept.trim()) move(S.i); else start();
 </script>
 </body>
 </html>
