@@ -33,7 +33,7 @@ section{background:var(--paper);padding:14px 16px;margin:14px 0;border-radius:10
 nav,.line{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
 nav{margin-top:20px}
 progress{width:100%;height:8px;margin:6px 0 4px;accent-color:#35445a}
-small,.hint,.line{font-size:14px;color:#40516a}
+.hint,.line{font-size:14px;color:#40516a}
 .error{color:#972d23}
 .identity{margin:22px 0;text-align:left}
 .identity label{margin:16px 0 6px}
@@ -111,14 +111,19 @@ let sending = false, last = 0, saved = true;
 
 function fresh(){
   return {id:'msg38-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
-    a:Array(N).fill(null), i:-1, started:'', fio:'', email:'', dept:''};
+    a:Array(N).fill(null), i:-1, started:'', fio:'', dept:''};
 }
 function load(){
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s && Array.isArray(s.a) && s.a.length === N && s.a.every(x => x === null || x === 0 || x === 1)
       && Number.isInteger(s.i) && s.i >= -1 && s.i <= N && /^msg38-[a-z0-9-]+$/.test(s.id)
-      && ['fio','email','dept','started'].every(k => typeof s[k] === 'string')) return s;
+      && ['fio','dept','started'].every(k => typeof s[k] === 'string')) {
+      const {id,a,i,started,finished,fio,dept} = s;
+      const state = {id,a,i,started,finished,fio,dept};
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+      return state;
+    }
   } catch(e) {}
   return fresh();
 }
@@ -146,8 +151,7 @@ function start(){
     <label for="dept">Должность</label>
     <input id="dept" autocomplete="organization-title" maxlength="120" required title="Укажите должность" aria-describedby="jobHint">
     <p id="jobHint">Укажите текущую должность. Если вы соискатель, укажите должность, на которую претендуете.</p>
-    <label for="email">Email <small>по желанию</small></label>
-    <input id="email" type="email" autocomplete="email" maxlength="120"></div>
+    </div>
     <p class="hint">После последнего ответа анкета с указанными данными автоматически отправится в таблицу HR.</p>
     <nav><button type="submit" class="go">${n === N ? 'Отправить анкету' : n ? 'Продолжить · ответов ' + n + ' из ' + N : 'Начать · 38 вопросов'}</button>
     ${n ? '<button id="restart" type="button">Начать заново</button>' : ''}</nav></form>`;
@@ -155,7 +159,6 @@ function start(){
     $(id).value = S[id];
     $(id).oninput = () => $(id).setCustomValidity('');
   }
-  $('email').value = S.email;
   $('begin').onsubmit = e => {
     e.preventDefault();
     for (const id of ['fio','dept']) {
@@ -168,7 +171,6 @@ function start(){
       }
       S[id] = field.value;
     }
-    S.email = $('email').value.trim();
     if (!S.started) S.started = new Date().toISOString();
     move(n === N ? N : S.a.indexOf(null));
   };
@@ -241,7 +243,7 @@ async function send(){
   try {
     const response = await fetch(SHEET_URL, {method:'POST', redirect:'follow', signal:ctrl.signal,
       headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({version:38,id:S.id,fio:S.fio,email:S.email,dept:S.dept,started:S.started,
+      body:JSON.stringify({version:38,id:S.id,fio:S.fio,dept:S.dept,started:S.started,
         finished:S.finished,answers:S.a.map(n => L[n]).join('')})});
     const r = await response.json();
     if (r.ok && r.version === 38 && r.scored) {
