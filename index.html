@@ -6,7 +6,7 @@
 <title>MSG · Мотивация в работе</title>
 <style>
 *{box-sizing:border-box}
-:root{--ink:#192538;--navy:#26354b;--paper:#f4f5f7;--line:#c7cfd9}
+:root{--ink:#192538;--navy:#26354b;--paper:#f4f5f7}
 html{overflow-y:scroll}
 body{font:16px/1.48 Arial,sans-serif;color:var(--ink);background:var(--paper);margin:0}
 main{max-width:760px;margin:3vh auto;padding:26px 30px;background:#fff;border-radius:18px}
@@ -35,17 +35,12 @@ nav{margin-top:20px}
 progress{width:100%;height:8px;margin:6px 0 4px;accent-color:#35445a}
 small,.hint,.line{font-size:14px;color:#40516a}
 .error{color:#972d23}
-table{width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px}
-th,td{font-size:14px;padding:4px 1px;text-align:center;border-bottom:1px solid var(--line)}
-th{background:var(--paper)}th:first-child{width:18%}
-.code{font:16px/1.5 monospace;user-select:all;overflow-wrap:anywhere}
 .identity{margin:22px 0;text-align:left}
 .identity label{margin:16px 0 6px}
 .identity input{display:block;border-color:#92a2b6;padding:12px;font:16px/1.4 system-ui}
 .identity input:focus{outline:2px solid #315e8d}
 .identity p{font:15px/1.45 system-ui;color:#465771;margin:6px 0 12px}
-#person{white-space:pre-line;overflow-wrap:anywhere;font:16px/1.5 system-ui;color:#18283b;margin:12px 0}
-@media(max-width:560px){main{margin:0;padding:16px;border-radius:0}h1{font-size:24px}h2{font-size:17px}header{font-size:11px}.code{font-size:14px}th,td{font-size:13px}}
+@media(max-width:560px){main{margin:0;padding:16px;border-radius:0}h1{font-size:24px}h2{font-size:17px}header{font-size:11px}}
 @media(max-width:560px){
   header{margin-bottom:12px}
   .question{margin:8px 0}
@@ -61,8 +56,6 @@ th{background:var(--paper)}th:first-child{width:18%}
   .question+.hint{display:none}
   button.pick{padding-block:9px}
 }
-@page{size:A4;margin:14mm}
-@media print{body,main{background:white;margin:0;padding:0;max-width:none;font-size:10pt}nav,button,form,.hint,#status{display:none}h1{font-size:19pt}h2{font-size:13pt}table{break-inside:avoid}*{print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -147,19 +140,22 @@ function start(){
   view.innerHTML = `<h1>Что важно в работе?</h1>
     <p>В каждом вопросе две фразы, А и Б. Нажмите на ту, которая вам ближе. Следующий вопрос откроется сам.</p>
     <section>Если подходят обе фразы или ни одна, выберите ту, что хотя бы немного ближе. Правильных и неправильных ответов нет.</section>
-    <p class="hint">В конце вы сможете проверить ответы, отправить их HR и сохранить PDF.</p>
     <form id="begin"><div class="identity">
     <label for="fio">ФИО</label>
     <input id="fio" autocomplete="name" maxlength="120" required minlength="2" title="Укажите ФИО">
     <label for="dept">Должность</label>
     <input id="dept" autocomplete="organization-title" maxlength="120" required title="Укажите должность" aria-describedby="jobHint">
-    <p id="jobHint">Укажите текущую должность. Если вы соискатель, укажите должность, на которую претендуете.</p></div>
-    <nav><button type="submit" class="go">${n === N ? 'Вернуться к ответам' : n ? 'Продолжить · ответов ' + n + ' из ' + N : 'Начать · 38 вопросов'}</button>
+    <p id="jobHint">Укажите текущую должность. Если вы соискатель, укажите должность, на которую претендуете.</p>
+    <label for="email">Email <small>по желанию</small></label>
+    <input id="email" type="email" autocomplete="email" maxlength="120"></div>
+    <p class="hint">После последнего ответа анкета с указанными данными автоматически отправится в таблицу HR.</p>
+    <nav><button type="submit" class="go">${n === N ? 'Отправить анкету' : n ? 'Продолжить · ответов ' + n + ' из ' + N : 'Начать · 38 вопросов'}</button>
     ${n ? '<button id="restart" type="button">Начать заново</button>' : ''}</nav></form>`;
   for (const id of ['fio','dept']) {
     $(id).value = S[id];
     $(id).oninput = () => $(id).setCustomValidity('');
   }
+  $('email').value = S.email;
   $('begin').onsubmit = e => {
     e.preventDefault();
     for (const id of ['fio','dept']) {
@@ -172,6 +168,7 @@ function start(){
       }
       S[id] = field.value;
     }
+    S.email = $('email').value.trim();
     if (!S.started) S.started = new Date().toISOString();
     move(n === N ? N : S.a.indexOf(null));
   };
@@ -209,13 +206,14 @@ function move(j){
   if (j === N && answered() < N) j = S.a.indexOf(null);
   S.i = j; save(); window.scrollTo(0,0);
   if (j < 0) return start();
-  if (j === N) return result();
+  if (j === N) return send();
   const [title,x,y] = QUESTIONS[j];
   view.innerHTML = `<div class="line"><span>Вопрос ${j+1} из ${N}</span><span>Часть ${j < 28 ? 1 : 2} из 2</span></div>
     <progress aria-label="Отвечено" max="${N}" value="${answered()}"></progress>
     <h2 class="question">${esc(title)}</h2><p class="hint">Нажмите на фразу, которая вам ближе.<span class="keys"> Можно использовать клавиши 1 и 2.</span></p>
     ${[x,y].map((r,k) => `<button class="pick ${S.a[j] === k ? 'on' : ''}" aria-pressed="${S.a[j] === k}"><strong>${L[k]}</strong><span>${esc(r)}</span></button>`).join('')}
     <nav><button id="back">Назад</button>${S.a[j] !== null ? '<button id="next">Далее</button>' : ''}</nav>
+    ${j === N-1 ? '<p class="hint">После выбора ответа анкета отправится автоматически.</p>' : ''}
     ${saved ? '' : '<p class="hint">Браузер не сохраняет прогресс. Не закрывайте страницу.</p>'}`;
   fitQuestions();
   view.querySelectorAll('.pick').forEach((b,k) => b.onclick = () => choose(j,k));
@@ -232,66 +230,40 @@ document.addEventListener('keydown', e => {
   if (['1','а','a','f'].includes(k)) choose(S.i,0);
   if (['2','б','b',','].includes(k)) choose(S.i,1);
 });
-function code(){ return S.a.map(n => L[n]).join(''); }
-function result(){
-  const rows = [0,7,14,21,28,33].map(j =>
-    (j === 0 ? '<h2>Часть 1 · вопросы 1–28</h2>' : j === 28 ? '<h2>Часть 2 · вопросы 29–38</h2>' : '') +
-    '<table>' + ['№','Ответ'].map((t,r) => '<tr><th>' + t + '</th>' +
-    S.a.slice(j,j+(j<28?7:5)).map((n,k) => '<td>' + (r ? '<b>'+L[n]+'</b>' : j+k+1) + '</td>').join('') +
-    '</tr>').join('') + '</table>').join('');
-  view.innerHTML = `<h1>Ответы на 38 вопросов</h1><p id="person"></p>${rows}
-    <b>Строка для HR</b><div class="code">${code().slice(0,28)}<br>${code().slice(28)}</div>
-    <nav><button id="back">Назад</button><button id="edit">Изменить данные</button><button id="print">Печать / сохранить PDF</button></nav>
-    <form id="sendform"><h2>Отправить ответы HR</h2>
-    <label for="email">Email <small>по желанию</small></label><input id="email" type="email" maxlength="120" autocomplete="email">
-    <p class="hint">Нажимая «Отправить», вы передаёте ответы и указанные данные HR компании.</p>
-    <p id="status" role="status"></p><button id="send" class="go">Отправить</button></form>`;
-  $('person').textContent = 'ФИО: ' + S.fio + '\nДолжность: ' + S.dept + ' · ' + new Date().toLocaleDateString('ru-RU');
-  $('email').value = S.email;
-  $('email').oninput = () => { S.email = $('email').value; save(); };
-  $('edit').onclick = () => move(-1);
-  $('print').onclick = () => window.print();
-  $('back').onclick = () => move(N-1);
-  $('sendform').onsubmit = send;
-}
-async function send(e){
-  e.preventDefault();
-  if (sending) return;
-  const status = $('status'), btn = $('send');
-  S.email = $('email').value.trim();
-  save();
-  status.className = 'error';
-  if (!navigator.onLine) { status.textContent = 'Нет интернета. Подключитесь и повторите отправку или сохраните PDF.'; return; }
+async function send(){
+  if (sending || S.i !== N || answered() !== N) return;
   sending = true;
-  $('sendform').querySelectorAll('input,button').forEach(el => el.disabled = true);
-  $('edit').disabled = $('back').disabled = true;
-  status.className = 'hint'; status.textContent = 'Отправляем ответы…';
+  if (!S.finished) S.finished = new Date().toISOString();
+  save();
+  view.innerHTML = '<h1>Тест завершён</h1><p id="status" role="status">Отправляем анкету…</p>';
+  const status = $('status');
   const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(),30000);
   try {
     const response = await fetch(SHEET_URL, {method:'POST', redirect:'follow', signal:ctrl.signal,
       headers:{'Content-Type':'text/plain;charset=utf-8'},
       body:JSON.stringify({version:38,id:S.id,fio:S.fio,email:S.email,dept:S.dept,started:S.started,
-        finished:new Date().toISOString(),answers:code()})});
+        finished:S.finished,answers:S.a.map(n => L[n]).join('')})});
     const r = await response.json();
     if (r.ok && r.version === 38 && r.scored) {
       try { localStorage.removeItem(KEY); } catch(e) {}
-      S.i = -1;
-      view.innerHTML = '<h1>Ответы отправлены</h1><section>Спасибо! HR получил ваши ответы.</section><nav><button id="home" class="go">На стартовый экран</button></nav>';
-      $('home').onclick = reset; window.scrollTo(0,0); $('home').focus();
+      S = fresh();
+      view.innerHTML = '<h1>Спасибо!</h1><section>Анкета отправлена.</section><nav><button id="home" class="go">На стартовый экран</button></nav>';
+      $('home').onclick = start;
       return;
     }
-    status.textContent = r.version !== N
-      ? 'Вы ответили на все 38 вопросов. У HR подключена другая версия теста. Сообщите HR об ошибке и повторите отправку после обновления.'
-      : r.message || 'Проверьте с HR, обновлён ли адрес приёма ответов.';
+    status.textContent = r.version !== N || r.error === 'setup'
+      ? 'Приём анкет не настроен. Сообщите HR об ошибке.'
+      : r.error === 'busy' ? 'Таблица занята. Повторите отправку через минуту.'
+      : 'Таблица не подтвердила приём анкеты. Повторите отправку или свяжитесь с HR.';
   } catch(err) {
-    status.textContent = 'Не удалось получить подтверждение от таблицы.';
+    status.textContent = 'Не удалось получить подтверждение. Проверьте подключение и повторите отправку.';
   } finally { clearTimeout(timer); sending = false; }
   status.className = 'error';
-  status.textContent += ' Можно сохранить ответы в PDF для HR.';
-  $('sendform').querySelectorAll('input,button').forEach(el => el.disabled = false);
-  $('edit').disabled = $('back').disabled = false; btn.textContent = 'Отправить ещё раз';
+  view.insertAdjacentHTML('beforeend','<button id="retry" class="go">Повторить отправку</button>');
+  $('retry').onclick = send;
 }
-if (S.i >= 0 && S.fio.trim().length >= 2 && S.dept.trim()) move(S.i); else start();
+if (S.i >= 0 && (S.i < N || S.finished) && S.fio.trim().length >= 2 && S.dept.trim()) move(S.i);
+else start();
 </script>
 </body>
 </html>
