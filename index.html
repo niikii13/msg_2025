@@ -6,225 +6,228 @@
 <title>MSG · Мотивация в работе</title>
 <style>
 *{box-sizing:border-box}
+:root{--ink:#192538;--navy:#26354b;--paper:#f4f5f7;--line:#c7cfd9}
 html{overflow-y:scroll}
-body{font:16px/1.45 Arial,sans-serif;color:#192538;background:#f4f5f7;margin:0}
-main{max-width:760px;margin:4vh auto;padding:28px;background:#fff;border-radius:18px}
-header{font-weight:bold;letter-spacing:1.5px;font-size:13px;color:#26354b}
-h1,h2{line-height:1.15;margin:15px 0}
-h1{font-size:29px}
-h2{font-size:20px;min-height:2.3em;display:flex;align-items:flex-end}
-label{display:block;margin:12px 0 4px;font-weight:bold;color:#26354b;font-size:15px}
-input{font:inherit;padding:11px;border:1px solid #adb4bf;border-radius:9px;width:100%;color:inherit}
-input:focus{outline:2px solid #26354b;outline-offset:1px}
-input.err{border-color:#b3261e}
-button{font:inherit;padding:11px 16px;border:1px solid #adb4bf;border-radius:9px;background:#fff;color:inherit;cursor:pointer;font-weight:bold}
-button:hover{background:#f4f5f7}
-button:focus-visible{outline:2px solid #26354b;outline-offset:2px}
-.go,.go:hover{background:#26354b;color:#fff;border-color:#26354b}
-button:disabled{opacity:.45;cursor:default}
-button.choice{width:100%;min-height:64px;display:flex;align-items:center;text-align:left;gap:14px;margin:8px 0;font-weight:400;line-height:1.4}
-button.choice strong{min-width:1.2em}
-button.on,button.on:hover{background:#26354b;color:#fff;border-color:#26354b}
-button.on:after{content:"✓";margin-left:auto}
-section{background:#f4f5f7;padding:13px;margin:10px 0;border-radius:9px}
-nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:22px}
-progress{width:100%;accent-color:#35445a}
-small{display:block;margin:10px 0;color:#26354b}
-.msg{padding:12px;border-radius:9px;margin:12px 0}
-.ok{background:#e6f4ea;color:#1e4620}
-.bad{background:#fdecea;color:#7a1c14}
-.wait{background:#f4f5f7}
-.hint{color:#5a6576;font-size:14px}
-table{border-collapse:collapse;width:100%;margin-bottom:10px;table-layout:fixed}
-td,th{padding:4px 2px;border-bottom:1px solid #ccd1d9;text-align:center}
-th{background:#f4f5f7}
-th:first-child{width:22%}
-.code{overflow-wrap:anywhere;font-family:monospace;font-size:18px;letter-spacing:2px}
-#form{border-top:1px solid #ccd1d9;margin-top:20px;padding-top:6px}
-.modal{position:fixed;inset:0;background:rgba(25,37,56,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
-.modal div{background:#fff;border-radius:16px;padding:26px;max-width:420px;width:100%;text-align:center}
-.modal h2{display:block;min-height:0}
-@media(max-width:560px){main{margin:0;padding:16px;border-radius:0}h1{font-size:24px}h2{font-size:18px}}
+body{font:16px/1.48 Arial,sans-serif;color:var(--ink);background:var(--paper);margin:0}
+main{max-width:760px;margin:3vh auto;padding:26px 30px;background:#fff;border-radius:18px}
+header{font-weight:bold;letter-spacing:1.5px;font-size:13px;color:var(--navy);margin-bottom:20px}
+h1,h2{line-height:1.3;margin:14px 0}
+h1{font-size:29px}h2{font-size:19px}
+label{display:block;margin:12px 0 5px;font-weight:bold}
+input,button{font:inherit;padding:12px 15px;border:1px solid #adb4bf;border-radius:10px;background:white;color:inherit}
+input{width:100%}button{cursor:pointer;font-weight:bold;touch-action:manipulation}
+button:hover{background:var(--paper)}
+.go,.go:hover{background:var(--navy);color:white;border-color:var(--navy)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #6884ae;outline-offset:2px}
+button.pick{width:100%;display:flex;gap:12px;align-items:center;text-align:left;font-weight:400;padding:18px 16px;margin-top:12px;border-radius:12px}
+.pick strong{background:#eef1f6;color:var(--navy);flex:none;text-align:center;width:32px;line-height:32px;border-radius:7px}
+@media(hover:hover){.pick:hover:not(.on){border-color:#334862;background:#eef2f7}}
+.pick.on{background:var(--navy);color:white;border-color:var(--navy)}
+section{background:var(--paper);padding:14px 16px;margin:14px 0;border-radius:10px}
+nav,.line{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
+nav{margin-top:20px}
+progress{width:100%;height:8px;margin:6px 0 4px;accent-color:#35445a}
+small,.hint,.line{font-size:14px;color:#40516a}
+.error{color:#972d23}
+table{width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:8px}
+th,td{font-size:14px;padding:4px 1px;text-align:center;border-bottom:1px solid var(--line)}
+th{background:var(--paper)}th:first-child{width:18%}
+.code{font:16px/1.5 monospace;user-select:all;overflow-wrap:anywhere}
+#person{overflow-wrap:anywhere}
+@media(max-width:560px){main{margin:0;padding:16px;border-radius:0}h1{font-size:24px}h2{font-size:17px}header{font-size:11px}.code{font-size:14px}th,td{font-size:13px}}
+@page{size:A4;margin:14mm}
+@media print{body,main{background:white;margin:0;padding:0;max-width:none;font-size:10pt}nav,button,form,.hint,#status{display:none}h1{font-size:19pt}h2{font-size:13pt}table{break-inside:avoid}*{print-color-adjust:exact}}
 </style>
 </head>
 <body>
-<main><header>MSG &nbsp;/&nbsp; МОТИВАЦИЯ В РАБОТЕ</header><div id="view" aria-live="polite"></div></main>
+<main><header>MSG　 /　 МОТИВАЦИЯ В РАБОТЕ　 ·　 38</header>
+<div id="view" aria-live="polite">Чтобы пройти тест, откройте страницу в браузере с включённым JavaScript.</div></main>
 <script>
-/* ===== НАСТРОЙКА =====
-   URL веб-приложения Google Apps Script (заканчивается на /exec). */
+/* При новом развёртывании замените адрес ниже на URL веб-приложения /exec. */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxeLIr9cjRZIkUkA8A5a5xcuhe5v1Pf0ak3_MxJfLOtKTsgmOeomtiA9mcfGVqu0YE0pA/exec';
-/* ===================== */
-
-const Q = [
- ["Что важнее в новом проекте?","Достичь сложной цели.","Получить больше денег."],
- ["Где вам приятнее работать?","В команде, где помогают друг другу.","На удобном рабочем месте."],
- ["Что вы выберете после удачного проекта?","Обучение у опытного специалиста.","Благодарность перед всей командой."],
- ["Какую работу вы предпочтёте?","Постоянную работу со знакомыми задачами.","Временный проект со сложной целью."],
- ["Что больше радует в конце дня?","Коллеги оценили мой вклад.","Мне было интересно работать."],
- ["Какое предложение вам ближе?","Выше зарплата.","Лучше отношения с руководителем."],
- ["Что важнее при выборе задания?","Работать по удобному графику.","Справиться с трудной задачей."],
- ["Что вам важнее в команде?","Самостоятельно отвечать за результат.","Чувствовать поддержку коллег."],
- ["Ради чего вы останетесь в компании?","Ради стабильной занятости.","Ради возможности вырасти в должности."],
- ["Где вам хотелось бы работать?","Там, где увлекает сама работа.","Там, где легко договориться с начальником."],
- ["Что принесёт больше удовлетворения?","Превзойти свой лучший результат.","Освоить новый навык."],
- ["Что вы цените в своём отделе?","Руководитель прислушивается ко мне.","У меня есть всё для комфортной работы."],
- ["Какое поощрение вы бы выбрали?","Публичную благодарность за мой вклад.","Возможность выбрать часы работы."],
- ["Какую команду вы выберете?","Ту, где коллеги доверяют друг другу.","Ту, где есть заказы на несколько лет."],
- ["Какие задачи вам ближе?","Те, где я принимаю решения.","Те, которыми мне интересно заниматься."],
- ["Что сильнее повлияет на выбор вакансии?","Размер зарплаты.","Атмосфера в коллективе."],
- ["Чего вы хотите от новой роли?","Научиться тому, чего пока не умею.","Получить больше полномочий."],
- ["Что важнее при равной зарплате?","Удобный график и рабочее место.","Уверенность, что работа сохранится."],
- ["Что для вас ценнее после сложной работы?","Мои заслуги заметили другие.","Мне выплатили премию."],
- ["Что вам важнее для продолжения работы?","Взаимопонимание с руководителем.","Перспектива повышения."],
- ["Какую работу вы предпочтёте?","Более интересную.","Более высокооплачиваемую."],
- ["Чья поддержка особенно важна для вас?","Непосредственного руководителя.","Коллег, с которыми работаю каждый день."],
- ["Что привлекает вас в новом задании?","Возможность решить сложную задачу.","Возможность самому отвечать за итог."],
- ["Какой вариант вам ближе?","Увлекательный проект на полгода.","Привычная работа на постоянной основе."],
- ["Что важнее при работе над проектом?","Мне доверяют ключевые решения.","Мой вклад отмечают перед командой."]
+const QUESTIONS = [
+  ["Человеку предлагают две работы. Какую вы посоветуете выбрать?", "Ту, где хорошо платят, хотя его вклад почти никто не замечает.", "Ту, где его заслуги могут получить широкое признание, но высокого заработка не будет даже в будущем."],
+  ["Сотрудник обсуждает с руководителем, как они будут работать над новой задачей. О чём вы посоветуете договориться в первую очередь?", "Чтобы можно было открыто говорить с руководителем о трудностях, даже если их мнения расходятся.", "Чтобы сотрудник сам принимал решения по задаче и отвечал за результат."],
+  ["Вы довольны тем, как прошла непростая рабочая неделя. Что вас больше порадовало?", "С руководителем удалось спокойно обсудить спорный вопрос и понять друг друга.", "Задача так увлекла, что хотелось разобраться во всех деталях."],
+  ["Человеку необходимо решить принять ли предложение о повышении в должности, что связано с потерей комиссионного вознаграждения и означает снижение суммарной оплаты труда. В перспективе возможно повышение оплаты, но на данную возможность влияют масса различных факторов. Какой совет Вы дадите в такой ситуации", "для любого, главное получить повышение в должности", "важнее всего сохранить высокооплачиваемую работу."],
+  ["Человек стоит перед выбором — получить общественное признание, выполнив работу ему не интересную и «пустую», или продолжать скромно выполнять содержательную и интересную себе самому работу. Какой совет Вы дадите в такой ситуации", "человеку важнее получать общественное признание и моральное вознаграждение", "лучше делать интересную и значительную со своей точки зрения работу"],
+  ["Человеку предлагают переход на гораздо более интересную с его точки зрения работу, однако при этом необходимо покинуть группу людей, с которыми длительно и комфортно работалось несколько лет. Какой совет Вы дадите в такой ситуации", "главное для человека – коллектив, в котором он работает", "каждый человек предпочтет всему интересную ему работу."],
+  ["Что нужно сделать, для того чтобы побудить человека работать с энтузиазмом – делегировать ему максимум ответственности или очень хорошо заплатить", "важнейшими предпосылками к активной деятельности является ответственность и возможность принимать ответственные решения", "лучший стимул в работе – хорошая оплата."],
+  ["Как поступить руководителю для повышения заинтересованности сотрудника в работе – продемонстрировать ему свое расположение или выплатить внеочередную премию.", "для сотрудника важнее всего внимание и хорошие отношения с руководителем", "важнее всего материальное стимулирование."],
+  ["Вы работаете над общей задачей вместе с коллегами. Что для вас важнее?", "Вам доверяют принимать ключевые решения и отвечать за результат.", "Когда команда подводит итоги, коллеги отмечают, что удалось сделать именно вам."],
+  ["Эффективная система стимулирования труда должна концентрироваться на признание успехов индивидуально каждого человека или группы сотрудников", "обычно человека стимулирует признание значимости его работы", "для человека важно признание успехов коллектива единомышленников."],
+  ["Человеку необходимо сделать выбор между интересной, но низкооплачиваемой работой и хорошим вознаграждением за неинтересную самому себе работу. Какой совет Вы дадите в такой ситуации", "человеку предпочтительно делать содержательную работу", "человеку предпочтительно делать хорошо оплачиваемую работу."],
+  ["Выбирая работу человек стоит перед альтернативой сразу получить хорошо оплачиваемую, но не дающую ощущения успешности работу или согласиться ощущать себя успешным на скромно оплачиваемой работе. Какой совет Вы дадите в такой ситуации", "каждый решит получить высокооплачиваемую работу", "более ценно быть успешным в работе."],
+  ["Работая над системой повышения заинтересованности сотрудников в работе, в качестве приоритетной стратегии, Вы выберете создание команды единомышленников или остановитесь на повышении индивидуальной ответственности сотрудников", "более всего стимулирует человека то, что человек работает в коллективе единомышленников", "более всего стимулирует индивидуальная ответственность за порученную работу."],
+  ["Человеку необходимо сделать выбор между ответственной, но не предполагающей карьерного роста работой и возможностью сделать легкую карьеру. Какой совет Вы дадите в такой ситуации", "важнее выполнять ответственную работу", "каждого больше интересует возможность сделать карьеру."],
+  ["Нет смысла менять работу, дающую человеку чувство успешности из-за предложения, работы связанной с возможным широким общественным признанием", "важнее всего чувство успеха в работе", "важнее всего общественное признание."],
+  ["В конфликте коллектива и руководителя необходимо принять одну из сторон", "поддержка коллег важнее отношений с директором", "важнее отношение с руководством, чем поддержка коллег."],
+  ["Нет смысла менять ответственную, но однообразную работу на более содержательную работу, но не предполагающую принятия важных решений", "важна ответственная работа, даже если она неинтересна", "каждому важна содержательная, интересная работа."],
+  ["Руководитель пытается присвоить себе заслуги подчиненного и необходимо принять решение выносить ли это на общее обсуждение", "каждый предпочтет сохранить хорошие отношения с руководством", "необходимо получить признание своих заслуг от окружающих."],
+  ["Что чаще вызывает смену работы, то, что нет возможности карьерного роста или то, что нет возможности реализовать себя и достичь чего-либо", "возможность сделать карьеру — важнейший фактор стабильности кадрового состава", "возможность личных достижений и самореализации это то, что долго удерживает человека на рабочем месте"],
+  ["Важнее", "достигнуть успеха и самореализоваться, чем иметь хорошие отношения с руководством.", "иметь хорошие отношения с руководством, чем достигнуть успеха в работе."],
+  ["Лучше", "иметь хорошие отношения с директором, чем испортить их благодаря повышению по службе.", "принять повышение по должности, даже если это испортит отношения с руководителем."],
+  ["Что вам ближе", "Если человек любит свою работу, он не покинет ее, ради возможности продвинутся в должности.", "Каждый предпочтет возможность повышения, даже если придется покинуть интересную работу."],
+  ["Что вам ближе", "Лучше работать в знакомом коллективе, даже если работа не очень хорошо оплачивается.", "Каждый предпочтет высокооплачиваемую работу, даже если в новом коллективе его не будут принимать благосклонно."],
+  ["Что вам ближе", "Каждый человек предпочтет ответственную работу, даже если она не принесёт общественного признания.", "Лучше достичь признания и морального поощрения, чем нести большую личную ответственность."],
+  ["Лучше", "получить общественное признание за выполнение задач в настоящее время, чем получить повышение по должности в будущем.", "сделать карьеру в перспективе, даже если карьера ограничит возможности признания ваших заслуг."],
+  ["Каждый", "предпочтет остаться в знакомом и доброжелательном коллективе, чем принять повышение по должности с переводом.", "предпочтет повышение по должности, даже если придется расстаться с коллегами."],
+  ["Что вам ближе", "Лучше успешно выполнять знакомую рутинную работу, чем согласиться с возможными неудачами, решая новые, более интересные задачи.", "Предпочтительна работа интересная, даже если возможны неудачи и провалы, чем скучная и рутинная."],
+  ["Что вам ближе", "Человек может вполне довольствоваться хорошими отношениями в коллективе и не чувствовать лично себя, успешным на рабочем месте.", "Лучше всегда быть успешным в работе, даже если работаешь в одиночку."],
+  ["Вам предлагают две похожие работы. Какую вы выберете?", "Зарплата приходит вовремя и всегда в одном размере, но коллеги держатся отстранённо.", "Коллектив дружный, но размер зарплаты каждый месяц разный."],
+  ["Компания сокращает часть отделов. Вам дают выбрать, где работать дальше.", "Остаться со своей командой, с которой легко работать, хотя будущее отдела неясно.", "Перейти в отдел, который точно сохранят, хотя отношения там натянутые."],
+  ["Вы выбираете между двумя компаниями. Обязанности и зарплата одинаковые.", "Надёжная компания, где сотрудников не сокращают, но дорога занимает полтора часа.", "Офис в десяти минутах от дома, но компания новая, и неизвестно, что с ней будет через год."],
+  ["У компании два офиса, и вам дают выбрать, в каком работать.", "Офис рядом с домом, но график строгий, и часто нужно задерживаться.", "До офиса больше часа, но график удобный, и вечера свободны."],
+  ["Вам предлагают два варианта работы в одной компании.", "Удобный график и свободные вечера, но зарплата каждый месяц разная.", "Одинаковая зарплата каждый месяц, но иногда нужно работать вечером и в выходные."],
+  ["Вам предлагают на выбор два договора.", "На один год. Зарплата каждый месяц одинаковая, но что будет потом, неизвестно.", "Бессрочный. За своё место можно не волноваться, но зарплата каждый месяц разная."],
+  ["Вы думаете, менять ли работу.", "Остаться там, где за своё место можно не волноваться, хотя часто приходится задерживаться.", "Перейти туда, где вечера и выходные свободны, хотя через год проект могут закрыть."],
+  ["В компании есть место в двух отделах. Какой вы выберете?", "Отдел с удобным графиком и свободными вечерами, но каждый там сам по себе.", "Отдел с дружной командой, но там часто задерживаются."],
+  ["Ваша команда переезжает в другой офис. Вам дают выбрать.", "Переехать вместе со своей командой, хотя дорога станет на час длиннее.", "Остаться в офисе рядом с домом, хотя сработаетесь ли вы с новыми коллегами, неизвестно."],
+  ["Вы ищете работу и получили два предложения.", "Офис рядом с домом, но зарплата каждый месяц разная.", "Зарплата каждый месяц одинаковая, но до офиса больше часа."]
 ];
-const N = Q.length, L = 'АБ', KEY = 'msg25_state_v3';
-const v = document.getElementById('view');
-let S = load() || fresh();
-let sending = false;
+const N = QUESTIONS.length, KEY = 'msg38_state_v1', L = 'АБ';
+const $ = id => document.getElementById(id);
+const view = $('view');
+let sending = false, last = 0, saved = true;
 
-function fresh(){ return {id: uid(), a: Array(N).fill(null), i: -1, started: null, fio: '', email: '', dept: ''}; }
-function uid(){ return 'msg-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
-function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); return s && s.a && s.a.length === N ? s : null; }catch(e){ return null; } }
-function esc(t){ return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function answered(){ return S.a.filter(n => n !== null).length; }
-function code(){ return S.a.map(n => n === null ? '–' : L[n]).join(''); }
-function reset(){ S = fresh(); save(); start(); }
-
+function fresh(){
+  return {id:'msg38-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
+    a:Array(N).fill(null), i:-1, started:'', fio:'', email:'', dept:''};
+}
+function load(){
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.a) && s.a.length === N && s.a.every(x => x === null || x === 0 || x === 1)
+      && Number.isInteger(s.i) && s.i >= -1 && s.i <= N && /^msg38-[a-z0-9-]+$/.test(s.id)
+      && ['fio','email','dept','started'].every(k => typeof s[k] === 'string')) return s;
+  } catch(e) {}
+  return fresh();
+}
+let S = load();
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(S)); saved = true; }
+  catch(e){ saved = false; }
+}
+function reset(){
+  S = fresh();
+  try { localStorage.removeItem(KEY); } catch(e) {}
+  start();
+}
+function answered(){ return S.a.filter(x => x !== null).length; }
+function esc(s){ return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
 function start(){
-  S.i = -1; save(); window.scrollTo(0, 0);
-  const resume = answered() > 0;
-  v.innerHTML =
-    '<h1>Что вам ближе в работе?</h1>' +
-    '<p>В каждом из 25 вопросов выберите один из двух ответов — А или Б. Сразу откроется следующий вопрос.</p>' +
-    '<section>Если подходят оба ответа, выберите тот, который вам немного ближе. Правильных и неправильных ответов нет. Чтобы изменить выбор, нажмите «Назад».</section>' +
-    '<p class="hint">В конце укажите ФИО и нажмите «Отправить» — ответы получит HR.</p>' +
-    '<nav><span></span><button class="go" id="b">' + (resume ? 'Продолжить · ответов ' + answered() + ' из 25' : 'Начать · 25 вопросов') + '</button></nav>' +
-    (resume ? '<p class="hint">Вы уже начали опрос. <a href="#" id="r">Начать заново</a></p>' : '');
-  document.getElementById('b').onclick = () => {
+  S.i = -1;
+  const n = answered();
+  view.innerHTML = `<h1>Что важно в работе?</h1>
+    <p>В каждом вопросе две фразы, А и Б. Нажмите на ту, которая вам ближе. Следующий вопрос откроется сам.</p>
+    <section>Если подходят обе фразы или ни одна, выберите ту, что хотя бы немного ближе. Правильных и неправильных ответов нет.</section>
+    <p class="hint">В конце вы сможете проверить ответы, отправить их HR и сохранить PDF.</p>
+    <form id="begin"><label for="fio">Ваше ФИО</label>
+    <input id="fio" autocomplete="name" maxlength="120" required minlength="2">
+    <nav><button type="submit" class="go">${n ? 'Продолжить · ответов ' + n + ' из ' + N : 'Начать · 38 вопросов'}</button>
+    ${n ? '<button id="restart" type="button">Начать заново</button>' : ''}</nav></form>`;
+  $('fio').value = S.fio;
+  $('fio').oninput = () => $('fio').setCustomValidity('');
+  $('begin').onsubmit = e => {
+    e.preventDefault();
+    S.fio = $('fio').value.trim();
+    if (S.fio.length < 2) { $('fio').setCustomValidity('Укажите ФИО'); $('fio').reportValidity(); return; }
     if (!S.started) S.started = new Date().toISOString();
-    const first = S.a.indexOf(null); move(first < 0 ? N : first);
+    move(n === N ? N : S.a.indexOf(null));
   };
-  const r = document.getElementById('r');
-  if (r) r.onclick = e => { e.preventDefault(); reset(); };
+  if (n) $('restart').onclick = () => { if(confirm('Удалить текущие ответы и начать заново?')) reset(); };
 }
-
 function move(j){
-  S.i = j; save(); window.scrollTo(0, 0);
-  if (j >= N) return result();
-  const q = Q[j];
-  v.innerHTML =
-    '<small>Вопрос ' + (j + 1) + ' из ' + N + '</small>' +
-    '<progress max="' + N + '" value="' + answered() + '"></progress>' +
-    '<h2>' + esc(q[0]) + '</h2><p class="hint">Выберите один ответ (можно клавишами 1 / 2)</p>' +
-    [q[1], q[2]].map((z, k) =>
-      '<button class="choice' + (S.a[j] === k ? ' on' : '') + '" aria-pressed="' + (S.a[j] === k) + '" data-k="' + k + '"><strong>' + L[k] + '</strong><span>' + esc(z) + '</span></button>'
-    ).join('') +
-    '<nav><button id="back">Назад</button>' + (S.a[j] !== null ? '<button id="fwd">Далее</button>' : '') + '</nav>';
-  v.querySelectorAll('.choice').forEach(b => b.onclick = () => choose(+b.dataset.k));
-  document.getElementById('back').onclick = () => j === 0 ? start() : move(j - 1);
-  const f = document.getElementById('fwd'); if (f) f.onclick = next;
-}
-
-function choose(k){ S.a[S.i] = k; save(); next(); }
-function next(){
-  if (S.i + 1 < N) return move(S.i + 1);
-  const n = S.a.indexOf(null); move(n < 0 ? N : n);
-}
-
-document.addEventListener('keydown', e => {
-  if (S.i < 0 || S.i >= N || e.target.tagName === 'INPUT' || document.querySelector('.modal')) return;
-  const k = e.key.toLowerCase();
-  if (k === '1' || k === 'а' || k === 'a' || k === 'f') choose(0);
-  else if (k === '2' || k === 'б' || k === 'b' || k === ',') choose(1);
-});
-
-function result(){
-  const miss = []; S.a.forEach((n, k) => { if (n === null) miss.push(k + 1); });
-  const rows = [0, 5, 10, 15, 20].map(j =>
-    '<table><tr><th>№</th>' + S.a.slice(j, j + 5).map((n, k) => '<td>' + (j + k + 1) + '</td>').join('') +
-    '</tr><tr><th>Ответ</th>' + S.a.slice(j, j + 5).map(n => '<td>' + (n === null ? '–' : L[n]) + '</td>').join('') + '</tr></table>'
-  ).join('');
-  v.innerHTML =
-    '<h1>' + (miss.length ? 'Остались вопросы без ответа' : 'Все 25 ответов записаны') + '</h1>' +
-    '<p id="person"></p>' + rows +
-    '<p>Строка ответов</p><div class="code">' + code() + '</div>' +
-    (miss.length
-      ? '<div class="msg bad">Нет ответа на вопросы: ' + miss.join(', ') + '.</div><nav><button id="back">Назад</button><button class="go" id="gomiss">К вопросу ' + miss[0] + '</button></nav>'
-      : '<div id="form"><h2>Отправить ответы HR</h2>' +
-        '<label for="fio">ФИО *</label><input id="fio" maxlength="120" autocomplete="name" value="' + esc(S.fio) + '">' +
-        '<label for="email">Email</label><input id="email" type="email" maxlength="120" autocomplete="email" value="' + esc(S.email) + '">' +
-        '<label for="dept">Подразделение / должность</label><input id="dept" maxlength="120" value="' + esc(S.dept) + '">' +
-        '<p class="hint">Нажимая «Отправить», вы передаёте ответы и контактные данные HR компании.</p>' +
-        '<div id="st"></div>' +
-        '<nav><button id="back">Назад</button><button class="go" id="send">Отправить</button></nav></div>');
-  document.getElementById('person').textContent = [S.fio, new Date().toLocaleDateString('ru-RU')].filter(Boolean).join(' · ');
-  const $ = id => document.getElementById(id);
-  $('back').onclick = () => move(N - 1);
-  if ($('gomiss')) $('gomiss').onclick = () => move(miss[0] - 1);
-  if ($('send')){
-    ['fio', 'email', 'dept'].forEach(id => $(id).oninput = () => { S[id] = $(id).value; save(); $(id).classList.remove('err');
-      if (id === 'fio') document.getElementById('person').textContent = [S.fio.trim(), new Date().toLocaleDateString('ru-RU')].filter(Boolean).join(' · '); });
-    $('send').onclick = send;
-  }
-}
-
-function status(cls, html){ document.getElementById('st').innerHTML = '<div class="msg ' + cls + '">' + html + '</div>'; }
-
-function send(){
   if (sending) return;
-  const fioEl = document.getElementById('fio');
-  S.fio = fioEl.value.trim(); S.email = document.getElementById('email').value.trim(); S.dept = document.getElementById('dept').value.trim(); save();
-  if (S.fio.length < 2){ fioEl.classList.add('err'); fioEl.focus(); return status('bad', 'Укажите ФИО — без него HR не поймёт, чьи это ответы.'); }
-  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(SHEET_URL)) return status('bad', 'Адрес таблицы не настроен. Сообщите HR.');
-  if (navigator.onLine === false) return status('bad', 'Нет интернета. Ответы не потерялись — подключитесь и нажмите «Отправить» ещё раз.');
-
+  if (j === N && answered() < N) j = S.a.indexOf(null);
+  S.i = j; save(); window.scrollTo(0,0);
+  if (j < 0) return start();
+  if (j === N) return result();
+  const [title,x,y] = QUESTIONS[j];
+  view.innerHTML = `<div class="line"><span>Вопрос ${j+1} из ${N}</span><span>Часть ${j < 28 ? 1 : 2} из 2</span></div>
+    <progress aria-label="Отвечено" max="${N}" value="${answered()}"></progress>
+    <h2>${esc(title)}</h2><p class="hint">Нажмите на фразу, которая вам ближе. Можно использовать клавиши 1 и 2.</p>
+    ${[x,y].map((r,k) => `<button class="pick ${S.a[j] === k ? 'on' : ''}" aria-pressed="${S.a[j] === k}"><strong>${L[k]}</strong><span>${esc(r)}</span></button>`).join('')}
+    <nav><button id="back">Назад</button>${S.a[j] !== null ? '<button id="next">Далее</button>' : ''}</nav>
+    ${saved ? '' : '<p class="hint">Браузер не сохраняет прогресс. Не закрывайте страницу.</p>'}`;
+  view.querySelectorAll('.pick').forEach((b,k) => b.onclick = () => choose(j,k));
+  $('back').onclick = () => move(j-1);
+  if ($('next')) $('next').onclick = () => move(j+1);
+}
+function choose(j,k){
+  if (j !== S.i || Date.now()-last < 300) return;
+  last = Date.now(); S.a[j] = k; move(j+1);
+}
+document.addEventListener('keydown', e => {
+  if (S.i < 0 || S.i >= N || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = e.key.toLowerCase();
+  if (['1','а','a','f'].includes(k)) choose(S.i,0);
+  if (['2','б','b',','].includes(k)) choose(S.i,1);
+});
+function code(){ return S.a.map(n => L[n]).join(''); }
+function result(){
+  const rows = [0,7,14,21,28,33].map(j =>
+    (j === 0 ? '<h2>Часть 1 · вопросы 1–28</h2>' : j === 28 ? '<h2>Часть 2 · вопросы 29–38</h2>' : '') +
+    '<table>' + ['№','Ответ'].map((t,r) => '<tr><th>' + t + '</th>' +
+    S.a.slice(j,j+(j<28?7:5)).map((n,k) => '<td>' + (r ? '<b>'+L[n]+'</b>' : j+k+1) + '</td>').join('') +
+    '</tr>').join('') + '</table>').join('');
+  view.innerHTML = `<h1>Ответы на 38 вопросов</h1><p id="person"></p>${rows}
+    <b>Строка для HR</b><div class="code">${code().slice(0,28)}<br>${code().slice(28)}</div>
+    <nav><button id="back">Назад</button><button id="print">Печать / сохранить PDF</button></nav>
+    <form id="sendform"><h2>Отправить ответы HR</h2>
+    <label for="fio">ФИО</label><input id="fio" autocomplete="name" maxlength="120" required minlength="2">
+    <label for="email">Email <small>по желанию</small></label><input id="email" type="email" maxlength="120" autocomplete="email">
+    <label for="dept">Подразделение / должность <small>по желанию</small></label><input id="dept" maxlength="120">
+    <p class="hint">Нажимая «Отправить», вы передаёте ответы и указанные данные HR компании.</p>
+    <p id="status" role="status"></p><button id="send" class="go">Отправить</button></form>`;
+  const person = () => $('person').textContent = S.fio.trim() + ' · ' + new Date().toLocaleDateString('ru-RU');
+  person();
+  for (const id of ['fio','email','dept']) {
+    $(id).value = S[id];
+    $(id).oninput = () => { S[id] = $(id).value; save(); person(); };
+  }
+  $('print').onclick = () => window.print();
+  $('back').onclick = () => move(N-1);
+  $('sendform').onsubmit = send;
+}
+async function send(e){
+  e.preventDefault();
+  if (sending) return;
+  const status = $('status'), btn = $('send');
+  for(const id of ['fio','email','dept']) S[id] = $(id).value.trim();
+  save();
+  status.className = 'error';
+  if (S.fio.length < 2) { status.textContent = 'Укажите ФИО.'; $('fio').focus(); return; }
+  if (!navigator.onLine) { status.textContent = 'Нет интернета. Подключитесь и повторите отправку или сохраните PDF.'; return; }
   sending = true;
-  const btn = document.getElementById('send'); btn.disabled = true; btn.textContent = 'Отправка…';
-  status('wait', 'Отправляем ответы…');
-  const finished = new Date().toISOString();
-  const payload = {
-    id: S.id, fio: S.fio, email: S.email, dept: S.dept,
-    started: S.started, finished: finished,
-    answers: code(),
-    answersText: S.a.map((n, k) => (k + 1) + '. ' + L[n] + ' — ' + Q[k][n + 1]),
-    userAgent: navigator.userAgent, page: location.href
-  };
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 30000);
-  const fail = msg => { sending = false; btn.disabled = false; btn.textContent = 'Отправить ещё раз'; status('bad', msg + ' Ответы не потерялись — нажмите «Отправить» ещё раз.'); };
-
-  fetch(SHEET_URL, {method: 'POST', redirect: 'follow', body: JSON.stringify(payload),
-    headers: {'Content-Type': 'text/plain;charset=utf-8'}, signal: ctrl.signal})
-    .then(r => r.json())
-    .then(res => {
-      clearTimeout(timer);
-      if (res && res.ok){ sending = false; done(); }
-      else if (res && res.error === 'busy') fail('Таблица сейчас занята, попробуйте через минуту.');
-      else fail('Таблица не приняла данные' + (res && res.message ? ' (' + esc(res.message) + ')' : '') + '.');
-    })
-    .catch(err => {
-      clearTimeout(timer);
-      fail(navigator.onLine === false ? 'Пропал интернет.' : (err && err.name === 'AbortError' ? 'Таблица не ответила за 30 секунд.' : 'Не удалось связаться с таблицей. Проверьте интернет.'));
-    });
+  $('sendform').querySelectorAll('input,button').forEach(el => el.disabled = true);
+  $('back').disabled = true;
+  status.className = 'hint'; status.textContent = 'Отправляем ответы…';
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(),30000);
+  try {
+    const response = await fetch(SHEET_URL, {method:'POST', redirect:'follow', signal:ctrl.signal,
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({version:38,id:S.id,fio:S.fio,email:S.email,dept:S.dept,started:S.started,
+        finished:new Date().toISOString(),answers:code()})});
+    const r = await response.json();
+    if (r.ok && r.version === 38 && r.scored) {
+      try { localStorage.removeItem(KEY); } catch(e) {}
+      S.i = -1;
+      view.innerHTML = '<h1>Ответы отправлены</h1><section>Спасибо! HR получил ваши ответы.</section><nav><button id="home" class="go">На стартовый экран</button></nav>';
+      $('home').onclick = reset; window.scrollTo(0,0); $('home').focus();
+      return;
+    }
+    status.textContent = r.message || 'Проверьте с HR, обновлён ли адрес приёма ответов.';
+  } catch(err) {
+    status.textContent = 'Не удалось получить подтверждение от таблицы.';
+  } finally { clearTimeout(timer); sending = false; }
+  status.className = 'error';
+  status.textContent += ' Повторите отправку или сохраните PDF для HR.';
+  $('sendform').querySelectorAll('input,button').forEach(el => el.disabled = false);
+  $('back').disabled = false; btn.textContent = 'Отправить ещё раз';
 }
-
-function done(){
-  const m = document.createElement('div');
-  m.className = 'modal';
-  m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
-  m.innerHTML = '<div><h2>Ответы отправлены</h2><p>Спасибо! HR получил ваши ответы.</p><button class="go" id="home">На стартовый экран</button></div>';
-  document.body.appendChild(m);
-  const h = document.getElementById('home'); h.focus();
-  h.onclick = () => { m.remove(); reset(); };
-}
-
-S.i >= 0 && S.i <= N ? move(S.i) : start();
+if (S.i >= 0) move(S.i); else start();
 </script>
 </body>
 </html>
