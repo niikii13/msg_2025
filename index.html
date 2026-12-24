@@ -24,6 +24,11 @@ button.pick{width:100%;display:flex;gap:12px;align-items:center;text-align:left;
 .pick strong{background:#eef1f6;color:var(--navy);flex:none;text-align:center;width:32px;line-height:32px;border-radius:7px}
 @media(hover:hover){.pick:hover:not(.on){border-color:#334862;background:#eef2f7}}
 .pick.on{background:var(--navy);color:white;border-color:var(--navy)}
+#view{position:relative}
+.question{display:flex;align-items:center;min-height:var(--question-height,0)}
+.pick{min-height:var(--answer-height,0)}
+.measure{position:absolute;inset:0 0 auto;visibility:hidden;overflow:hidden;height:0}
+.measure>*{min-height:0}
 section{background:var(--paper);padding:14px 16px;margin:14px 0;border-radius:10px}
 nav,.line{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
 nav{margin-top:20px}
@@ -36,6 +41,21 @@ th{background:var(--paper)}th:first-child{width:18%}
 .code{font:16px/1.5 monospace;user-select:all;overflow-wrap:anywhere}
 #person{overflow-wrap:anywhere}
 @media(max-width:560px){main{margin:0;padding:16px;border-radius:0}h1{font-size:24px}h2{font-size:17px}header{font-size:11px}.code{font-size:14px}th,td{font-size:13px}}
+@media(max-width:560px){
+  header{margin-bottom:12px}
+  .question{margin:8px 0}
+  .question+.hint{margin:8px 0}
+  .keys{display:none}
+  button.pick{font-size:15px;line-height:1.35;padding:12px 10px;gap:9px;margin-top:9px}
+  .pick strong{width:28px;line-height:28px}
+  nav{margin-top:12px}
+}
+@media(max-width:375px){
+  main{padding:10px 12px}
+  .question{font-size:16px;line-height:1.25}
+  .question+.hint{display:none}
+  button.pick{padding-block:9px}
+}
 @page{size:A4;margin:14mm}
 @media print{body,main{background:white;margin:0;padding:0;max-width:none;font-size:10pt}nav,button,form,.hint,#status{display:none}h1{font-size:19pt}h2{font-size:13pt}table{break-inside:avoid}*{print-color-adjust:exact}}
 </style>
@@ -138,6 +158,33 @@ function start(){
   };
   if (n) $('restart').onclick = () => { if(confirm('Удалить текущие ответы и начать заново?')) reset(); };
 }
+// При изменении ширины резервируем место под самые высокие вопрос и ответ.
+let measuredWidth = 0;
+function fitQuestions(){
+  if (S.i < 0 || S.i >= N || view.clientWidth === measuredWidth) return;
+  measuredWidth = view.clientWidth;
+  const box = document.createElement('div');
+  box.className = 'measure';
+  box.setAttribute('aria-hidden','true');
+  for (const [title,a,b] of QUESTIONS) {
+    const heading = view.querySelector('.question').cloneNode(false);
+    heading.textContent = title;
+    box.append(heading);
+    for (const text of [a,b]) {
+      const pick = view.querySelector('.pick').cloneNode(true);
+      pick.querySelector('span').textContent = text;
+      box.append(pick);
+    }
+  }
+  view.append(box);
+  for (const type of ['question','answer']) {
+    const nodes = box.querySelectorAll(type === 'question' ? '.question' : '.pick');
+    const height = Math.max(...Array.from(nodes, el => el.getBoundingClientRect().height));
+    view.style.setProperty('--'+type+'-height', Math.ceil(height)+'px');
+  }
+  box.remove();
+}
+window.addEventListener('resize', fitQuestions);
 function move(j){
   if (sending) return;
   if (j === N && answered() < N) j = S.a.indexOf(null);
@@ -147,10 +194,11 @@ function move(j){
   const [title,x,y] = QUESTIONS[j];
   view.innerHTML = `<div class="line"><span>Вопрос ${j+1} из ${N}</span><span>Часть ${j < 28 ? 1 : 2} из 2</span></div>
     <progress aria-label="Отвечено" max="${N}" value="${answered()}"></progress>
-    <h2>${esc(title)}</h2><p class="hint">Нажмите на фразу, которая вам ближе. Можно использовать клавиши 1 и 2.</p>
+    <h2 class="question">${esc(title)}</h2><p class="hint">Нажмите на фразу, которая вам ближе.<span class="keys"> Можно использовать клавиши 1 и 2.</span></p>
     ${[x,y].map((r,k) => `<button class="pick ${S.a[j] === k ? 'on' : ''}" aria-pressed="${S.a[j] === k}"><strong>${L[k]}</strong><span>${esc(r)}</span></button>`).join('')}
     <nav><button id="back">Назад</button>${S.a[j] !== null ? '<button id="next">Далее</button>' : ''}</nav>
     ${saved ? '' : '<p class="hint">Браузер не сохраняет прогресс. Не закрывайте страницу.</p>'}`;
+  fitQuestions();
   view.querySelectorAll('.pick').forEach((b,k) => b.onclick = () => choose(j,k));
   $('back').onclick = () => move(j-1);
   if ($('next')) $('next').onclick = () => move(j+1);
@@ -218,12 +266,14 @@ async function send(e){
       $('home').onclick = reset; window.scrollTo(0,0); $('home').focus();
       return;
     }
-    status.textContent = r.message || 'Проверьте с HR, обновлён ли адрес приёма ответов.';
+    status.textContent = r.version !== N
+      ? 'Вы ответили на все 38 вопросов. У HR подключена другая версия теста. Сообщите HR об ошибке и повторите отправку после обновления.'
+      : r.message || 'Проверьте с HR, обновлён ли адрес приёма ответов.';
   } catch(err) {
     status.textContent = 'Не удалось получить подтверждение от таблицы.';
   } finally { clearTimeout(timer); sending = false; }
   status.className = 'error';
-  status.textContent += ' Повторите отправку или сохраните PDF для HR.';
+  status.textContent += ' Можно сохранить ответы в PDF для HR.';
   $('sendform').querySelectorAll('input,button').forEach(el => el.disabled = false);
   $('back').disabled = false; btn.textContent = 'Отправить ещё раз';
 }
